@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Insert title here</title>
+	<script type="text/javascript">
+		function print(){
+			let ele = document.getElementById("demo");
+			console.log(ele);
+			ele.innerHTML= "<b>아 졸립다</b>";
+			//div , p   value 속성이 없어요
+			//안쪽에 (innerText , innerHTML)
+			
+		}
+	</script>
+</head>
+<body>
+	<!--
+	메모리에 DOM tree 로딩이 되어요 그리고 접근 사용 
+	DOM 단점 : 처음 로딩은 느리지만
+	장점 : 접근 제어가 편해요  
+	 -->
+	<button onclick="print()">클릭하세요</button>
+	<p id="demo">
+		domo 라는 id는 p태그를 식별하는 값
+	</p>
+	
+</body>
+</html>

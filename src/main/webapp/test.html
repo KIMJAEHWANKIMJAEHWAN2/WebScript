@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>서울시 자전거 대여소 현황</title>
+<style>
+    body {
+        font-family: sans-serif;
+        line-height: 1.6;
+        padding: 20px;
+        background-color: #f4f4f4;
+    }
+    h1 {
+        text-align: center;
+        color: #333;
+    }
+    #location-list {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    .location-item {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .location-item:last-child {
+        border-bottom: none;
+    }
+    .location-item p {
+        margin: 5px 0;
+    }
+    .location-item a {
+        color: #007BFF;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    .location-item a:hover {
+        text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+    <h1>서울시 자전거 대여소 현황</h1>
+    <div id="location-list">
+        </div>
+
+<script type="text/javascript">
+	const data = {"useStatus":{"list_total_count":"2468","RESULT":{"CODE":"INFO-000","MESSAGE":"정상 처리되었습니다."},"row":[{"STA_LOC":"마포구","RENT_NM":"108. 서교동 사거리","STAT_DATA":"2021-09-30","RENT_CNT":"66","RTN_CNT":"68","START_INDEX":0,"END_INDEX":0,"RNUM":"1"},{"STA_LOC":"양천구","RENT_NM":"729. 서부식자재마트 건너편","STAT_DATA":"2021-09-30","RENT_CNT":"111","RTN_CNT":"141","START_INDEX":0,"END_INDEX":0,"RNUM":"2"},{"STA_LOC":"양천구","RENT_NM":"731. 서울시 도로환경관리센터","STAT_DATA":"2021-09-30","RENT_CNT":"92","RTN_CNT":"92","START_INDEX":0,"END_INDEX":0,"RNUM":"3"},{"STA_LOC":"양천구","RENT_NM":"732. 신월중학교","STAT_DATA":"2021-09-30","RENT_CNT":"29","RTN_CNT":"44","START_INDEX":0,"END_INDEX":0,"RNUM":"4"},{"STA_LOC":"양천구","RENT_NM":"733. 신정이펜하우스314동","STAT_DATA":"2021-09-30","RENT_CNT":"35","RTN_CNT":"11","START_INDEX":0,"END_INDEX":0,"RNUM":"5"}]}}
+    
+    // 위치 목록을 표시할 HTML 요소를 가져옵니다.
+    const locationList = document.getElementById('location-list');
+    
+    // 데이터가 유효한지 확인합니다.
+    if (data.useStatus && data.useStatus.row) {
+        // 'row' 배열에 있는 각 위치 정보를 순회합니다.
+        data.useStatus.row.forEach(location => {
+            // 각 위치 정보를 담을 새로운 div 요소를 만듭니다.
+            const locationDiv = document.createElement('div');
+            locationDiv.className = 'location-item'; // CSS 클래스 추가
+            
+            // 대여소 이름을 사용해 지도 URL을 생성합니다.
+            const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.RENT_NM + ' 서울')}`;
+            
+            // 대여소 이름과 클릭 가능한 링크를 포함한 HTML 내용을 만듭니다.
+            locationDiv.innerHTML = `
+                <p>
+                    <strong>대여소명:</strong> ${location.RENT_NM}
+                    <a href="${mapUrl}" target="_blank">[지도에서 보기]</a>
+                </p>
+                <p>
+                    <strong>위치:</strong> ${location.STA_LOC}
+                </p>
+            `;
+            
+            // 새로 만든 div를 목록 컨테이너에 추가하여 화면에 표시합니다.
+            locationList.appendChild(locationDiv);
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>할일 목록</title>
+<style>
+ul {
+    padding: 0;
+    list-style-position: inside;
+}
+
+li {
+    border-bottom: 1px solid #999;
+    padding: 5px 0;
+    cursor: pointer;
+}
+
+#add-btn, #edit-btn {
+    padding: 5px 10px;
+    border: 0;
+    background: #f80;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.active {
+    background: gold;
+} /* step3: 목록 클릭 스타일 */
+</style>
+</head>
+<body>
+<h1 id='title'>할일 목록</h1>
+<button id="add-btn">목록 추가</button>
+<button id="edit-btn">변경하기</button>
+<ul id='list'>
+    <li>제목 1</li>
+    <li>제목 2</li>
+    <li>제목 3</li>
+    <li>제목 4</li>
+</ul>
+</body>
+<script type="text/javascript">
+let title = document.getElementById('title');
+let list = document.getElementById('list');
+let li = document.getElementsByTagName('li'); // Array
+let addbtn = document.getElementById('add-btn'); // 수정: getElementById 사용
+let editbtn = document.getElementById('edit-btn'); // 변경하기 버튼
+let currentActiveItem = null; // 현재 선택된 항목을 저장
+
+function activeItem(event) { // event 객체를 받아서
+    console.log(event.target); // 이벤트가 발생한 그 요소
+    console.log(event.currentTarget); // 이벤트를 가지고 있는 요소
+
+    if (event.target.nodeName === "LI") { // 수정: == 대신 === 사용
+        title.innerHTML = event.target.innerText;
+
+        // 모든 li 요소에서 active 클래스 제거
+        for (let i = 0; i < event.target.parentNode.children.length; i++) { // 수정: evnet -> event, lenth -> length
+            event.target.parentNode.children[i].classList.remove('active');
+        }
+        
+        // 클릭된 요소에 active 클래스 추가
+        event.target.classList.add('active');
+        currentActiveItem = event.target; // 현재 선택된 항목 저장
+    }
+}
+
+// ul 이벤트
+list.addEventListener("click", activeItem);
+
+// 목록 추가 기능
+addbtn.addEventListener("click", function() {
+    let userTitle = prompt("제목입력", "새로운 할일");
+    
+    if (userTitle !== null && userTitle.trim() !== "") {
+        let newItem = document.createElement('li');
+        newItem.textContent = userTitle.trim();
+        list.appendChild(newItem);
+    }
+});
+
+// 목록 변경 기능
+editbtn.addEventListener("click", function() {
+    if (currentActiveItem === null) {
+        alert("변경할 목록을 먼저 선택해주세요!");
+        return;
+    }
+    
+    let currentText = currentActiveItem.textContent;
+    let newTitle = prompt("새로운 제목을 입력하세요", currentText);
+    
+    if (newTitle !== null && newTitle.trim() !== "") {
+        currentActiveItem.textContent = newTitle.trim();
+        title.innerHTML = newTitle.trim(); // 제목도 함께 업데이트
+    }
+});
+</script>
+</html>

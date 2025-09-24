@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>통합 급여 관리 시스템</title>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --light-bg: #f8f9fa;
+            --dark-bg: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ecf0f1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle, .font-size-control {
+            background: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+
+        .theme-toggle:hover, .font-size-control:hover {
+            transform: translateY(-2px);
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .dark-mode .card {
+            background: #2c3e50;
+            color: #ecf0f1;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .dark-mode .form-group label {
+            color: #ecf0f1;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger-color);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .radio-group, .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .radio-item, .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: var(--light-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .radio-item:hover, .checkbox-item:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .radio-item input, .checkbox-item input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+        }
+
+        .result-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .dark-mode .result-item {
+            background: #34495e;
+        }
+
+        .result-item.highlight {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-left-color: var(--warning-color);
+        }
+
+        .result-item.important {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left-color: var(--success-color);
+        }
+
+        .employee-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .employee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--light-bg);
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .employee-item:hover {
+            background: #e9ecef;
+        }
+
+        .calculation-steps {
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+        }
+
+        .step {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border-left: 3px solid var(--info-color);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            width: 80%;
+            max-width: 600px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .controls, .tabs, .btn {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 통합 급여 관리 시스템</h1>
+            <p>정확하고 효율적인 급여 계산 및 관리</p>
+        </div>
+
+        <div class="controls">
+            <div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙 다크모드</button>
+                <select class="font-size-control" onchange="changeFontSize(this.value)">
+                    <option value="14">폰트 크기: 작게</option>
+                    <option value="16" selected>폰트 크기: 보통</option>
+                    <option value="18">폰트 크기: 크게</option>
+                </select>
+            </div>
+            <div>
+                <button class="btn btn-secondary" onclick="saveData()">💾 저장</button>
+                <button class="btn btn-secondary" onclick="loadData()">📂 불러오기</button>
+                <button class="btn btn-success" onclick="exportToCSV()">📊 CSV 내보내기</button>
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ 전체 삭제</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(event, 'calculator')">💰 급여 계산기</button>
+            <button class="tab" onclick="switchTab(event, 'employees')">👥 직원 관리</button>
+            <button class="tab" onclick="switchTab(event, 'statistics')">📊 통계 분석</button>
+            <button class="tab" onclick="switchTab(event, 'settings')">⚙️ 설정</button>
+        </div>
+
+        <!-- 급여 계산기 탭 -->
+        <div id="calculator" class="tab-content active">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>급여 정보 입력</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="payForm">
+                            <div class="form-group">
+                                <label for="name">👤 성명</label>
+                                <input type="text" id="name" name="name" class="form-control" placeholder="이름을 입력하세요" required>
+                                <div class="error-message">이름을 입력해주세요.</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="basicPay">💰 기본급 
+                                    <span class="tooltip">ℹ️
+                                        <span class="tooltiptext">세전 기본급여를 입력하세요. 4대보험 및 세금 계산의 기준이 됩니다.</span>
+                                    </span>
+                                </label>
+                                <input type="number" id="basicPay" name="basicPay" class="form-control" placeholder="기본급을 입력하세요" min="0" required>
+                                <div class="error-message">올바른 기본급을 입력해주세요.</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>🏆 자격증 수당</label>
+                                <div class="radio-group">
+                                    <div class="radio-item">
+                                        <input type="radio" name="license" value="0" id="license0" checked>
+                                        <label for="license0">없음</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" name="license" value="150000" id="license1">
+                                        <label for="license1">기사 150,000원</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" name="license" value="100000" id="license2">
+                                        <label for="license2">산업기사 100,000원</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" name="license" value="50000" id="license3">
+                                        <label for="license3">기능사 50,000원</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>👶 자녀 수당</label>
+                                <div class="radio-group">
+                                    <div class="radio-item">
+                                        <input type="radio" name="child" value="0" id="child0" checked>
+                                        <label for="child0">없음</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" name="child" value="100000" id="child1">
+                                        <label for="child1">1인 100,000원</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" name="child" value="200000" id="child2">
+                                        <label for="child2">2인 200,000원</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" name="child" value="300000" id="child3">
+                                        <label for="child3">3인 300,000원</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>🎖️ 기타 수당</label>
+                                <div class="checkbox-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="merit" value="100000" id="merit">
+                                        <label for="merit">국가유공자 100,000원</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="longterm" value="100000" id="longterm">
+                                        <label for="longterm">5년이상 근속 100,000원</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="overtime" value="0" id="overtime">
+                                        <label for="overtime">야근수당 <input type="number" id="overtimeAmount" placeholder="금액" style="width:100px;margin-left:10px;"></label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="meal" value="100000" id="meal">
+                                        <label for="meal">식대 100,000원 (비과세)</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="transport" value="100000" id="transport">
+                                        <label for="transport">교통비 100,000원 (비과세)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>📉 추가 공제</label>
+                                <div class="checkbox-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="pension" value="0" id="pension">
+                                        <label for="pension">개인연금 <input type="number" id="pensionAmount" placeholder="금액" style="width:100px;margin-left:10px;"></label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="loan" value="0" id="loan">
+                                        <label for="loan">대출상환 <input type="number" id="loanAmount" placeholder="금액" style="width:100px;margin-left:10px;"></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn" onclick="calculateSalary()" style="width: 100%;">
+                                📊 계산하기
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>계산 결과</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress-bar">
+                            <div class="progress" id="progressBar"></div>
+                        </div>
+                        
+                        <div id="results" class="result-grid">
+                            <!-- 결과가 여기에 표시됩니다 -->
+                        </div>
+
+                        <div class="calculation-steps" id="calculationSteps" style="display: none;">
+                            <h4>📋 계산 과정</h4>
+                            <div id="steps"></div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-success" onclick="generatePaySlip()" style="width: 48%;">📄 급여명세서</button>
+                            <button class="btn btn-secondary" onclick="saveEmployee()" style="width: 48%;">💾 직원 저장</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 직원 관리 탭 -->
+        <div id="employees" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>직원 관리</h2>
+                </div>
+                <div class="card-body">
+                    <div class="employee-list" id="employeeList">
+                        <!-- 직원 목록이 여기에 표시됩니다 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 통계 분석 탭 -->
+        <div id="statistics" class="tab-content">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>급여 통계</h2>
+                    </div>
+                    <div class="card-body" id="statisticsContent">
+                        <!-- 통계가 여기에 표시됩니다 -->
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>비교 분석</h2>
+                    </div>
+                    <div class="card-body" id="comparisonContent">
+                        <!-- 비교 분석이 여기에 표시됩니다 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 설정 탭 -->
+        <div id="settings" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>시스템 설정</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="taxRate">세율 설정 (%)</label>
+                        <input type="number" id="taxRate" class="form-control" value="22" step="0.1" min="0" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="companyName">회사명</label>
+                        <input type="text" id="companyName" class="form-control" placeholder="회사명을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label for="payDate">급여 지급일</label>
+                        <input type="date" id="payDate" class="form-control">
+                    </div>
+                    <button class="btn" onclick="saveSettings()">설정 저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 급여명세서 모달 -->
+    <div id="paySlipModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="paySlipContent">
+                <!-- 급여명세서 내용이 여기에 표시됩니다 -->
+            </div>
+            <button class="btn" onclick="printPaySlip()">🖨️ 인쇄</button>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수
+        let employees = JSON.parse(localStorage.getItem('employees')) || [];
+        let currentEmployee = null;
+        let settings = JSON.parse(localStorage.getItem('settings')) || {
+            taxRate: 22,
+            companyName: '',
+            payDate: new Date().toISOString().split('T')[0]
+        };
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            updateEmployeeList();
+            updateStatistics();
+        });
+
+        // 입력 검증
+        function validateForm() {
+            const form = document.getElementById('payForm');
+            let isValid = true;
+
+            // 이름 검증
+            const name = form.name.value.trim();
+            if (!name) {
+                showError('name', '이름을 입력해주세요.');
+                isValid = false;
+            }
+
+            // 기본급 검증
+            const basicPay = parseInt(form.basicPay.value);
+            if (!basicPay || basicPay < 0) {
+                showError('basicPay', '올바른 기본급을 입력해주세요.');
+                isValid = false;
+            } else if (basicPay < 1000000) {
+                if (!confirm('기본급이 최저임금보다 낮을 수 있습니다. 계속하시겠습니까?')) {
+                    isValid = false;
+                }
+            }
+
+            return isValid;
+        }
+
+        function showError(fieldName, message) {
+            const field = document.querySelector(`[name="${fieldName}"]`);
+            const errorDiv = field.nextElementSibling;
+            field.classList.add('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.form-control').forEach(field => {
+                field.classList.remove('error');
+            });
+            document.querySelectorAll('.error-message').forEach(error => {
+                error.style.display = 'none';
+            });
+        }
+
+        // 4대보험 및 세금 계산
+        function calculateInsuranceAndTax(basicPay, totalTaxable) {
+            // 4대보험 계산 (2024년 기준)
+            const nationalPension = Math.floor(totalTaxable * 0.045); // 국민연금 4.5%
+            const healthInsurance = Math.floor(totalTaxable * 0.03545); // 건강보험 3.545%
+            const longTermCare = Math.floor(healthInsurance * 0.1295); // 장기요양 12.95%
+            const employmentInsurance = Math.floor(totalTaxable * 0.009); // 고용보험 0.9%
+            
+            const totalInsurance = nationalPension + healthInsurance + longTermCare + employmentInsurance;
+
+            // 소득세 계산 (간이세액표 기준)
+            let incomeTax = 0;
+            const taxableIncome = totalTaxable - totalInsurance;
+            
+            if (taxableIncome > 0) {
+                // 누진세율 적용 (간소화)
+                if (taxableIncome <= 1200000) {
+                    incomeTax = Math.floor(taxableIncome * 0.06);
+                } else if (taxableIncome <= 4600000) {
+                    incomeTax = Math.floor(72000 + (taxableIncome - 1200000) * 0.15);
+                } else if (taxableIncome <= 8800000) {
+                    incomeTax = Math.floor(582000 + (taxableIncome - 4600000) * 0.24);
+                } else {
+                    incomeTax = Math.floor(1590000 + (taxableIncome - 8800000) * 0.35);
+                }
+            }
+
+            const localTax = Math.floor(incomeTax * 0.1); // 지방소득세 10%
+
+            return {
+                nationalPension,
+                healthInsurance,
+                longTermCare,
+                employmentInsurance,
+                totalInsurance,
+                incomeTax,
+                localTax,
+                totalTax: incomeTax + localTax
+            };
+        }
+
+        // 급여 계산
+        function calculateSalary() {
+            clearErrors();
+            
+            if (!validateForm()) {
+                return;
+            }
+
+            const form = document.getElementById('payForm');
+            const progressBar = document.getElementById('progressBar');
+            
+            // 프로그레스 바 애니메이션
+            progressBar.style.width = '0%';
+            setTimeout(() => progressBar.style.width = '100%', 100);
+
+            // 기본 정보
+            const name = form.name.value.trim();
+            const basicPay = parseInt(form.basicPay.value) || 0;
+
+            // 수당 계산
+            let licenseAllowance = 0;
+            const licenseRadios = form.querySelectorAll('input[name="license"]');
+            licenseRadios.forEach(radio => {
+                if (radio.checked) licenseAllowance = parseInt(radio.value);
+            });
+
+            let childAllowance = 0;
+            const childRadios = form.querySelectorAll('input[name="child"]');
+            childRadios.forEach(radio => {
+                if (radio.checked) childAllowance = parseInt(radio.value);
+            });
+
+            // 기타 수당
+            let etcAllowance = 0;
+            let nonTaxableAllowance = 0; // 비과세 수당
+
+            if (form.merit.checked) etcAllowance += parseInt(form.merit.value);
+            if (form.longterm.checked) etcAllowance += parseInt(form.longterm.value);
+            
+            if (form.overtime.checked) {
+                const overtimeAmount = parseInt(document.getElementById('overtimeAmount').value) || 0;
+                etcAllowance += overtimeAmount;
+            }
+
+            if (form.meal.checked) nonTaxableAllowance += parseInt(form.meal.value);
+            if (form.transport.checked) nonTaxableAllowance += parseInt(form.transport.value);
+
+            // 추가 공제
+            let additionalDeduction = 0;
+            if (form.pension.checked) {
+                additionalDeduction += parseInt(document.getElementById('pensionAmount').value) || 0;
+            }
+            if (form.loan.checked) {
+                additionalDeduction += parseInt(document.getElementById('loanAmount').value) || 0;
+            }
+
+            // 총 급여 및 과세 대상 계산
+            const totalTaxableAllowance = licenseAllowance + childAllowance + etcAllowance;
+            const totalAllowance = totalTaxableAllowance + nonTaxableAllowance;
+            const totalTaxablePay = basicPay + totalTaxableAllowance;
+            const totalGrossPay = basicPay + totalAllowance;
+
+            // 4대보험 및 세금 계산
+            const insurance = calculateInsuranceAndTax(basicPay, totalTaxablePay);
+            const totalDeduction = insurance.totalInsurance + insurance.totalTax + additionalDeduction;
+            const netPay = totalGrossPay - totalDeduction;
+            const yearlyNetPay = netPay * 12;
+
+            // 계산 과정 표시
+            showCalculationSteps({
+                basicPay,
+                licenseAllowance,
+                childAllowance,
+                etcAllowance,
+                nonTaxableAllowance,
+                totalTaxablePay,
+                totalGrossPay,
+                insurance,
+                additionalDeduction,
+                totalDeduction,
+                netPay,
+                yearlyNetPay
+            });
+
+            // 결과 표시
+            displayResults({
+                name,
+                basicPay,
+                licenseAllowance,
+                childAllowance,
+                etcAllowance,
+                nonTaxableAllowance,
+                totalGrossPay,
+                insurance,
+                additionalDeduction,
+                totalDeduction,
+                netPay,
+                yearlyNetPay
+            });
+
+            currentEmployee = {
+                name,
+                basicPay,
+                licenseAllowance,
+                childAllowance,
+                etcAllowance,
+                nonTaxableAllowance,
+                totalGrossPay,
+                insurance,
+                additionalDeduction,
+                totalDeduction,
+                netPay,
+                yearlyNetPay,
+                calculatedAt: new Date().toISOString()
+            };
+        }
+
+        function showCalculationSteps(data) {
+            const stepsDiv = document.getElementById('steps');
+            const calculationSteps = document.getElementById('calculationSteps');
+            
+            stepsDiv.innerHTML = `
+                <div class="step">1️⃣ 기본급: ${addCommas(data.basicPay)}원</div>
+                <div class="step">2️⃣ 과세 수당: ${addCommas(data.licenseAllowance + data.childAllowance + data.etcAllowance)}원</div>
+                <div class="step">3️⃣ 비과세 수당: ${addCommas(data.nonTaxableAllowance)}원</div>
+                <div class="step">4️⃣ 과세 대상액: ${addCommas(data.totalTaxablePay)}원</div>
+                <div class="step">5️⃣ 국민연금 (4.5%): ${addCommas(data.insurance.nationalPension)}원</div>
+                <div class="step">6️⃣ 건강보험 (3.545%): ${addCommas(data.insurance.healthInsurance)}원</div>
+                <div class="step">7️⃣ 장기요양 (12.95%): ${addCommas(data.insurance.longTermCare)}원</div>
+                <div class="step">8️⃣ 고용보험 (0.9%): ${addCommas(data.insurance.employmentInsurance)}원</div>
+                <div class="step">9️⃣ 소득세: ${addCommas(data.insurance.incomeTax)}원</div>
+                <div class="step">🔟 지방소득세: ${addCommas(data.insurance.localTax)}원</div>
+                <div class="step">💰 총 공제액: ${addCommas(data.totalDeduction)}원</div>
+                <div class="step">✅ 실수령액: ${addCommas(data.netPay)}원</div>
+            `;
+            
+            calculationSteps.style.display = 'block';
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            resultsDiv.innerHTML = `
+                <div class="result-item">
+                    <span class="result-label">👤 성명</span>
+                    <span class="result-value">${data.name}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">💰 기본급</span>
+                    <span class="result-value">${addCommas(data.basicPay)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🏆 자격증 수당</span>
+                    <span class="result-value">${addCommas(data.licenseAllowance)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">👶 자녀 수당</span>
+                    <span class="result-value">${addCommas(data.childAllowance)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🎖️ 기타 수당</span>
+                    <span class="result-value">${addCommas(data.etcAllowance)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🍽️ 비과세 수당</span>
+                    <span class="result-value">${addCommas(data.nonTaxableAllowance)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">💵 총 급여</span>
+                    <span class="result-value">${addCommas(data.totalGrossPay)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">🏥 4대보험</span>
+                    <span class="result-value">${addCommas(data.insurance.totalInsurance)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">💸 소득세</span>
+                    <span class="result-value">${addCommas(data.insurance.totalTax)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">📉 기타 공제</span>
+                    <span class="result-value">${addCommas(data.additionalDeduction)}원</span>
+                </div>
+                <div class="result-item important">
+                    <span class="result-label">💰 실수령액</span>
+                    <span class="result-value">${addCommas(data.netPay)}원</span>
+                </div>
+                <div class="result-item important">
+                    <span class="result-label">🎯 연봉</span>
+                    <span class="result-value">${addCommas(data.yearlyNetPay)}원</span>
+                </div>
+            `;
+        }
+
+        // 유틸리티 함수
+        function addCommas(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // 탭 전환
+        function switchTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            
+            const tabs = document.getElementsByClassName("tab");
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+
+            if (tabName === 'employees') {
+                updateEmployeeList();
+            } else if (tabName === 'statistics') {
+                updateStatistics();
+            }
+        }
+
+        // 직원 저장
+        function saveEmployee() {
+            if (!currentEmployee) {
+                alert('먼저 급여를 계산해주세요.');
+                return;
+            }
+
+            const existingIndex = employees.findIndex(emp => emp.name === currentEmployee.name);
+            if (existingIndex !== -1) {
+                if (confirm('동일한 이름의 직원이 존재합니다. 덮어쓰시겠습니까?')) {
+                    employees[existingIndex] = currentEmployee;
+                }
+            } else {
+                employees.push(currentEmployee);
+            }
+
+            localStorage.setItem('employees', JSON.stringify(employees));
+            alert('직원 정보가 저장되었습니다.');
+            updateEmployeeList();
+            updateStatistics();
+        }
+
+        // 직원 목록 업데이트
+        function updateEmployeeList() {
+            const employeeListDiv = document.getElementById('employeeList');
+            
+            if (employees.length === 0) {
+                employeeListDiv.innerHTML = '<p style="text-align: center; color: #666;">저장된 직원이 없습니다.</p>';
+                return;
+            }
+
+            employeeListDiv.innerHTML = employees.map((emp, index) => `
+                <div class="employee-item" onclick="loadEmployee(${index})">
+                    <div>
+                        <strong>${emp.name}</strong><br>
+                        <small>실수령액: ${addCommas(emp.netPay)}원 | 연봉: ${addCommas(emp.yearlyNetPay)}원</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-danger" onclick="deleteEmployee(${index}); event.stopPropagation();" style="padding: 5px 10px; margin: 0;">삭제</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 직원 로드
+        function loadEmployee(index) {
+            const emp = employees[index];
+            if (!emp) return;
+
+            const form = document.getElementById('payForm');
+            form.name.value = emp.name;
+            form.basicPay.value = emp.basicPay;
+
+            // 라디오 버튼 설정
+            form.querySelectorAll('input[name="license"]').forEach(radio => {
+                radio.checked = parseInt(radio.value) === emp.licenseAllowance;
+            });
+
+            form.querySelectorAll('input[name="child"]').forEach(radio => {
+                radio.checked = parseInt(radio.value) === emp.childAllowance;
+            });
+
+            currentEmployee = emp;
+            displayResults(emp);
+            
+            // 첫 번째 탭으로 이동
+            document.querySelector('.tab').click();
+        }
+
+        // 직원 삭제
+        function deleteEmployee(index) {
+            if (confirm('정말 삭제하시겠습니까?')) {
+                employees.splice(index, 1);
+                localStorage.setItem('employees', JSON.stringify(employees));
+                updateEmployeeList();
+                updateStatistics();
+            }
+        }
+
+        // 통계 업데이트
+        function updateStatistics() {
+            const statisticsDiv = document.getElementById('statisticsContent');
+            const comparisonDiv = document.getElementById('comparisonContent');
+
+            if (employees.length === 0) {
+                statisticsDiv.innerHTML = '<p>통계를 보려면 직원을 추가해주세요.</p>';
+                comparisonDiv.innerHTML = '<p>비교 분석을 보려면 직원을 추가해주세요.</p>';
+                return;
+            }
+
+            // 통계 계산
+            const totalEmployees = employees.length;
+            const totalSalary = employees.reduce((sum, emp) => sum + emp.netPay, 0);
+            const avgSalary = totalSalary / totalEmployees;
+            const maxSalary = Math.max(...employees.map(emp => emp.netPay));
+            const minSalary = Math.min(...employees.map(emp => emp.netPay));
+            const totalYearlySalary = employees.reduce((sum, emp) => sum + emp.yearlyNetPay, 0);
+
+            statisticsDiv.innerHTML = `
+                <div class="result-item">
+                    <span class="result-label">👥 총 직원 수</span>
+                    <span class="result-value">${totalEmployees}명</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">💰 평균 급여</span>
+                    <span class="result-value">${addCommas(Math.round(avgSalary))}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">📈 최고 급여</span>
+                    <span class="result-value">${addCommas(maxSalary)}원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">📉 최저 급여</span>
+                    <span class="result-value">${addCommas(minSalary)}원</span>
+                </div>
+                <div class="result-item important">
+                    <span class="result-label">💵 총 급여 지출</span>
+                    <span class="result-value">${addCommas(totalSalary)}원</span>
+                </div>
+                <div class="result-item important">
+                    <span class="result-label">🎯 연간 급여 지출</span>
+                    <span class="result-value">${addCommas(totalYearlySalary)}원</span>
+                </div>
+            `;
+
+            // 급여 분포
+            const salaryRanges = [
+                { range: '200만원 미만', count: 0 },
+                { range: '200-300만원', count: 0 },
+                { range: '300-400만원', count: 0 },
+                { range: '400-500만원', count: 0 },
+                { range: '500만원 이상', count: 0 }
+            ];
+
+            employees.forEach(emp => {
+                const salary = emp.netPay;
+                if (salary < 2000000) salaryRanges[0].count++;
+                else if (salary < 3000000) salaryRanges[1].count++;
+                else if (salary < 4000000) salaryRanges[2].count++;
+                else if (salary < 5000000) salaryRanges[3].count++;
+                else salaryRanges[4].count++;
+            });
+
+            comparisonDiv.innerHTML = `
+                <h4>급여 분포</h4>
+                ${salaryRanges.map(range => `
+                    <div class="result-item">
+                        <span class="result-label">${range.range}</span>
+                        <span class="result-value">${range.count}명 (${Math.round(range.count/totalEmployees*100)}%)</span>
+                    </div>
+                `).join('')}
+                
+                <h4 style="margin-top: 20px;">업계 평균 비교</h4>
+                <div class="result-item">
+                    <span class="result-label">IT업계 평균</span>
+                    <span class="result-value">4,200,000원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">제조업 평균</span>
+                    <span class="result-value">3,800,000원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">서비스업 평균</span>
+                    <span class="result-value">3,200,000원</span>
+                </div>
+                <div class="result-item highlight">
+                    <span class="result-label">우리 회사 평균</span>
+                    <span class="result-value">${addCommas(Math.round(avgSalary))}원</span>
+                </div>
+            `;
+        }
+
+        // 급여명세서 생성
+        function generatePaySlip() {
+            if (!currentEmployee) {
+                alert('먼저 급여를 계산해주세요.');
+                return;
+            }
+
+            const modal = document.getElementById('paySlipModal');
+            const content = document.getElementById('paySlipContent');
+            const payDate = settings.payDate || new Date().toISOString().split('T')[0];
+            const companyName = settings.companyName || '(주) 회사명';
+
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h2>${companyName}</h2>
+                    <h3>급 여 명 세 서</h3>
+                    <p>지급일: ${payDate}</p>
+                </div>
+                
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr style="background: #f8f9fa;">
+                        <td style="border: 1px solid #ddd; padding: 10px; font-weight: bold;">성명</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">${currentEmployee.name}</td>
+                        <td style="border: 1px solid #ddd; padding: 10px; font-weight: bold;">지급일</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">${payDate}</td>
+                    </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr style="background: #e9ecef;">
+                        <th style="border: 1px solid #ddd; padding: 10px;">지급 항목</th>
+                        <th style="border: 1px solid #ddd; padding: 10px;">금액</th>
+                        <th style="border: 1px solid #ddd; padding: 10px;">공제 항목</th>
+                        <th style="border: 1px solid #ddd; padding: 10px;">금액</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">기본급</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.basicPay)}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">국민연금</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.insurance.nationalPension)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">자격증수당</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.licenseAllowance)}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">건강보험</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.insurance.healthInsurance)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">자녀수당</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.childAllowance)}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">장기요양</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.insurance.longTermCare)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">기타수당</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.etcAllowance)}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">고용보험</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.insurance.employmentInsurance)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">비과세수당</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.nonTaxableAllowance)}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">소득세</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.insurance.incomeTax)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;"></td>
+                        <td style="border: 1px solid #ddd; padding: 8px;"></td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">지방소득세</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.insurance.localTax)}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;"></td>
+                        <td style="border: 1px solid #ddd; padding: 8px;"></td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">기타공제</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${addCommas(currentEmployee.additionalDeduction)}</td>
+                    </tr>
+                    <tr style="background: #f8f9fa; font-weight: bold;">
+                        <td style="border: 1px solid #ddd; padding: 10px;">총 지급액</td>
+                        <td style="border: 1px solid #ddd; padding: 10px; text-align: right;">${addCommas(currentEmployee.totalGrossPay)}</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">총 공제액</td>
+                        <td style="border: 1px solid #ddd; padding: 10px; text-align: right;">${addCommas(currentEmployee.totalDeduction)}</td>
+                    </tr>
+                    <tr style="background: #d4edda; font-weight: bold; font-size: 16px;">
+                        <td colspan="2" style="border: 1px solid #ddd; padding: 15px; text-align: center;">실수령액</td>
+                        <td colspan="2" style="border: 1px solid #ddd; padding: 15px; text-align: center;">${addCommas(currentEmployee.netPay)}원</td>
+                    </tr>
+                </table>
+
+                <div style="margin-top: 30px; text-align: center; color: #666;">
+                    <p>이 급여명세서는 ${new Date().toLocaleDateString()}에 생성되었습니다.</p>
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        // 모달 닫기
+        function closeModal() {
+            document.getElementById('paySlipModal').style.display = 'none';
+        }
+
+        // 인쇄
+        function printPaySlip() {
+            window.print();
+        }
+
+        // 데이터 저장/불러오기
+        function saveData() {
+            const data = {
+                employees: employees,
+                settings: settings,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `salary_data_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function loadData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            if (data.employees && data.settings) {
+                                employees = data.employees;
+                                settings = data.settings;
+                                localStorage.setItem('employees', JSON.stringify(employees));
+                                localStorage.setItem('settings', JSON.stringify(settings));
+                                updateEmployeeList();
+                                updateStatistics();
+                                loadSettings();
+                                alert('데이터를 성공적으로 불러왔습니다.');
+                            } else {
+                                alert('올바르지 않은 파일 형식입니다.');
+                            }
+                        } catch (error) {
+                            alert('파일을 읽는 중 오류가 발생했습니다.');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            
+            input.click();
+        }
+
+        function exportToCSV() {
+            if (employees.length === 0) {
+                alert('내보낼 데이터가 없습니다.');
+                return;
+            }
+
+            const headers = ['성명', '기본급', '자격증수당', '자녀수당', '기타수당', '비과세수당', '총지급액', '4대보험', '소득세', '기타공제', '총공제액', '실수령액', '연봉'];
+            const csvContent = [
+                headers.join(','),
+                ...employees.map(emp => [
+                    emp.name,
+                    emp.basicPay,
+                    emp.licenseAllowance,
+                    emp.childAllowance,
+                    emp.etcAllowance,
+                    emp.nonTaxableAllowance,
+                    emp.totalGrossPay,
+                    emp.insurance.totalInsurance,
+                    emp.insurance.totalTax,
+                    emp.additionalDeduction,
+                    emp.totalDeduction,
+                    emp.netPay,
+                    emp.yearlyNetPay
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `salary_report_${new Date().toISOString().split('T')[0]}.csv`);
+            link.click();
+        }
+
+        function clearAllData() {
+            if (confirm('모든 데이터를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) {
+                employees = [];
+                localStorage.removeItem('employees');
+                updateEmployeeList();
+                updateStatistics();
+                document.getElementById('results').innerHTML = '';
+                document.getElementById('calculationSteps').style.display = 'none';
+                alert('모든 데이터가 삭제되었습니다.');
+            }
+        }
+
+        // 테마 변경
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            
+            const button = document.querySelector('.theme-toggle');
+            button.textContent = isDark ? '☀️ 라이트모드' : '🌙 다크모드';
+        }
+
+        // 폰트 크기 변경
+        function changeFontSize(size) {
+            document.body.style.fontSize = size + 'px';
+            localStorage.setItem('fontSize', size);
+        }
+
+        // 설정 저장/불러오기
+        function saveSettings() {
+            settings.taxRate = parseFloat(document.getElementById('taxRate').value) || 22;
+            settings.companyName = document.getElementById('companyName').value;
+            settings.payDate = document.getElementById('payDate').value;
+            
+            localStorage.setItem('settings', JSON.stringify(settings));
+            alert('설정이 저장되었습니다.');
+        }
+
+        function loadSettings() {
+            document.getElementById('taxRate').value = settings.taxRate;
+            document.getElementById('companyName').value = settings.companyName;
+            document.getElementById('payDate').value = settings.payDate;
+            
+            // 다크모드 복원
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                document.querySelector('.theme-toggle').textContent = '☀️ 라이트모드';
+            }
+            
+            // 폰트 크기 복원
+            const fontSize = localStorage.getItem('fontSize');
+            if (fontSize) {
+                document.body.style.fontSize = fontSize + 'px';
+                document.querySelector('.font-size-control').value = fontSize;
+            }
+        }
+
+        // 윈도우 클릭 이벤트 (모달 닫기)
+        window.onclick = function(event) {
+            const modal = document.getElementById('paySlipModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
